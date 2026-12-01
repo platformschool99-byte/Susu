@@ -1,84 +1,62 @@
 "use client";
-
 import { useState } from "react";
-import { createClient } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
+import styles from "./login.module.css";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  
   const router = useRouter();
-  const supabase = createClient();
 
   const handleLogin = async (e) => {
-    e.preventEvent();
+    e.preventDefault();
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    // DEBUG: Check if the URL is actually loading
+    console.log("Supabase URL is:", process.env.NEXT_PUBLIC_SUPABASE_URL);
 
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    
     if (error) {
       setError(error.message);
       setLoading(false);
-    } else {
-      router.push("/customer"); 
+    } else if (data.user) {
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+      if (profile) {
+        if (profile.role === "platform_owner") router.push("/platform");
+        else if (profile.role === "susu_owner") router.push("/susu");
+        else if (profile.role === "collector") router.push("/collector");
+        else if (profile.role === "group_admin") router.push("/group");
+        else router.push("/customer");
+      }
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
-        <h1 className="text-2xl font-bold text-center text-blue-600 mb-6">
-          Susu Platform Login
-        </h1>
-        
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              placeholder="Enter your email"
-              required
-            />
+    <div className={styles.container}>
+      <div className={styles.card}>
+        <h1 className={styles.title}>Susu Platform Login</h1>
+        <form onSubmit={handleLogin} className={styles.form}>
+          <div className={styles.inputGroup}>
+            <label className={styles.label}>Email</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={styles.input} required />
           </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-              placeholder="Enter your password"
-              required
-            />
+          <div className={styles.inputGroup}>
+            <label className={styles.label}>Password</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={styles.input} required />
           </div>
-
-          {error && (
-            <p className="text-red-500 text-sm text-center">{error}</p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400"
-          >
+          {error && <p className={styles.error}>{error}</p>}
+          <button type="submit" disabled={loading} className={styles.button}>
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
+        <p style={{ textAlign: "center", marginTop: "1rem" }}>
+          Don't have an account? <a href="/register" style={{ color: "#2563eb" }}>Register here</a>
+        </p>
       </div>
     </div>
   );
