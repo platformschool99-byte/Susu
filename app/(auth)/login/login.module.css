@@ -8,20 +8,21 @@
 }
 
 .card {
-  width: 100%;
-  max-width: 28rem;
-  background-color: white;
+  background: white;
   padding: 2rem;
   border-radius: 0.75rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 28rem;
 }
 
 .title {
   font-size: 1.5rem;
   font-weight: bold;
-  text-align: center;
   color: #2563eb;
+  text-align: center;
   margin-bottom: 1.5rem;
+  margin-top: 0;
 }
 
 .form {
@@ -33,37 +34,31 @@
 .inputGroup {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
 .label {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #374151;
-  margin-bottom: 0.25rem;
 }
 
 .input {
-  width: 100%;
   padding: 0.75rem;
   border: 1px solid #d1d5db;
   border-radius: 0.5rem;
-  outline: none;
+  font-size: 1rem;
+  width: 100%;
   box-sizing: border-box;
 }
 
 .input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
-}
-
-.error {
-  color: #ef4444;
-  font-size: 0.875rem;
-  text-align: center;
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
 
 .button {
-  width: 100%;
   background-color: #2563eb;
   color: white;
   padding: 0.75rem;
@@ -71,6 +66,9 @@
   font-weight: 600;
   border: none;
   cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.2s;
+  font-size: 1rem;
 }
 
 .button:hover {
@@ -79,4 +77,12 @@
 
 .button:disabled {
   background-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #ef4444;
+  font-size: 0.875rem;
+  text-align: center;
+  margin: 0;
 }
